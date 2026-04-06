@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#080809">
+<title>TrainForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & ROOT ===================== */
+:root {
+  --bg:     #080809;
+  --s1:     #0f0f12;
+  --s2:     #161619;
+  --s3:     #1e1e23;
+  --s4:     #252529;
+  --border: #2c2c32;
+  --border2:#383840;
+  --accent: #c8ff57;
+  --adim:   rgba(200,255,87,.12);
+  --red:    #ff5757;
+  --rdim:   rgba(255,87,87,.12);
+  --blue:   #57a9ff;
+  --orange: #ff9f57;
+  --text:   #e8e8ef;
+  --text2:  #9898a8;
+  --text3:  #55555f;
+  --r:      10px;
+  --rsm:    6px;
+  --mono:   'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Kill ALL blue focus outlines everywhere */
+*, *:focus, *:focus-visible, *:focus-within,
+button:focus, select:focus, input:focus,
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Kill tap highlight on mobile */
+* { -webkit-tap-highlight-color: transparent; }
+
+html {
+  scroll-behavior: smooth;
+  height: 100%;
+  /* Fix Firefox mobile safe area */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent overscroll bounce */
+  overscroll-behavior: none;
+}
+
+/* Scrollbar styling for Firefox */
+* { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ===================== VIEWS ===================== */
+.view { display: none; min-height: 100vh; flex-direction: column; }
+.view.active { display: flex; }
+
+/* ===================== SPLASH ===================== */
+#v-splash {
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: hidden;
+}
+
+.splash-hero {
+  width: 100%;
+  background: linear-gradient(180deg, #0f0f12 0%, var(--bg) 100%);
+  padding: 60px 24px 36px;
+  text-align: center;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.splash-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(200,255,87,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--accent);
+  position: relative;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 5px;
+  font-family: var(--mono);
+}
+
+.splash-body {
+  width: 100%;
+  padding: 20px 16px 110px;
+  max-width: 500px;
+  margin: 0 auto;
+  flex: 1;
+}
+
+.section-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 12px;
+  margin-top: 24px;
+}
+
+/* ===================== PLAN CARDS ===================== */
+.plan-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color .15s, transform .15s;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.plan-card::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.plan-card:hover { border-color: var(--border2); }
+.plan-card:hover::after { opacity: 1; }
+.plan-card:active { transform: scale(.985); }
+
+.plan-card-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: var(--s3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.plan-card-info { flex: 1; min-width: 0; }
+.plan-card-name {
+  font-weight: 700;
+  font-size: 15px;
+  font-family: 'Syne', sans-serif;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.plan-card-meta { font-size: 12px; color: var(--text2); margin-top: 3px; font-family: var(--mono); }
+.plan-card-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.week-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--adim);
+  border: 1px solid rgba(200,255,87,.2);
+  border-radius: 20px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--s3);
+  color: var(--text3);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: border-color .15s, color .15s, background .15s;
+  user-select: none;
+}
+.icon-btn:hover { border-color: var(--red); color: var(--red); background: var(--rdim); }
+.icon-btn:active { transform: scale(.92); }
+
+/* ===================== FAB ===================== */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #080809;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 34px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 8px 32px rgba(200,255,87,.3);
+  transition: transform .2s, box-shadow .2s, opacity .2s;
+  z-index: 40;
+  white-space: nowrap;
+  user-select: none;
+}
+.fab:active { transform: translateX(-50%) scale(.95); }
+.fab.hidden { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(20px); }
+
+/* ===================== OVERLAYS / SHEETS ===================== */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.sheet {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 20px 20px 44px;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.16,1,.3,1);
+  overscroll-behavior: contain;
+}
+.overlay.open .sheet { transform: translateY(0); }
+
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 0 auto 22px;
+}
+.sheet-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+/* Form fields */
+.field-label {
+  font-size: 10px; color: var(--text2);
+  letter-spacing: 1.5px; text-transform: uppercase;
+  margin-bottom: 6px; font-family: var(--mono);
+  display: block;
+}
+.field-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--rsm);
+  padding: 13px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  outline: none !important;
+  transition: border-color .15s;
+  margin-bottom: 16px;
+  -webkit-appearance: none;
+}
+.field-input:focus { border-color: var(--accent); }
+.field-input::placeholder { color: var(--text3); }
+
+.btn-row { display: flex; gap: 10px; margin-top: 6px; }
+
+.btn-primary {
+  flex: 1;
+  background: var(--accent);
+  color: #080809;
+  border: none;
+  border-radius: var(--rsm);
+  padding: 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  user-select: none;
+}
+.btn-primary:hover { opacity: .9; }
+.btn-primary:active { transform: scale(.97); }
+
+.btn-secondary {
+  flex: 1;
+  background: var(--s2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+  border-radius: var(--rsm);
+  padding: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  user-select: none;
+}
+.btn-secondary:hover { border-color: var(--border2); color: var(--text); }
+.btn-secondary:active { transform: scale(.97); }
+
+/* ===================== TOPBAR ===================== */
+.plan-topbar {
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky; top: 0; z-index: 50;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: border-color .15s, color .15s;
+  user-select: none;
+}
+.back-btn:hover { border-color: var(--accent); color: var(--accent); }
+.back-btn:active { transform: scale(.92); }
+
+.topbar-info { flex: 1; min-width: 0; }
+.topbar-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-meta { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-top: 1px; }
+
+.topbar-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+.weekly-chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text2);
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 11px;
+  white-space: nowrap;
+}
+.weekly-chip strong { color: var(--orange); }
+
+.settings-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: border-color .15s, color .15s;
+  user-select: none;
+}
+.settings-btn:hover { border-color: var(--blue); color: var(--blue); }
+.settings-btn:active { transform: scale(.92); }
+
+/* ===================== PLAN BODY ===================== */
+.plan-body {
+  flex: 1;
+  padding: 14px 14px 30px;
+  overflow-y: auto;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+  overscroll-behavior: contain;
+}
+
+/* ===================== DAY TABS ===================== */
+.days-scroll {
+  display: flex; gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.days-scroll::-webkit-scrollbar { display: none; }
+
+.day-pill {
+  flex-shrink: 0;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 18px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+  user-select: none;
+}
+.day-pill.active { background: var(--accent); color: #080809; border-color: var(--accent); }
+.day-pill:not(.active):hover { border-color: var(--border2); color: var(--text); }
+.day-pill:active { transform: scale(.95); }
+
+.day-pill-add {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 50px;
+  padding: 8px 14px;
+  font-size: 17px;
+  color: var(--text3);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  user-select: none;
+  line-height: 1;
+}
+.day-pill-add:hover { border-color: var(--accent); color: var(--accent); }
+.day-pill-add:active { transform: scale(.92); }
+
+/* ===================== DAY SECTION ===================== */
+.day-sec { display: none; }
+.day-sec.active { display: block; animation: slideUp .18s ease; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.day-header {
+  display: flex; align-items: center;
+  margin-bottom: 12px; gap: 10px;
+}
+.day-name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 3px 0;
+  outline: none !important;
+  flex: 1;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+}
+.day-name-input:focus { border-color: var(--accent); }
+
+.day-load-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 11px;
+  color: var(--text2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.day-load-chip strong { color: var(--red); }
+
+/* ===================== WEEK HISTORY CARD ===================== */
+.week-history {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 12px;
+}
+.wh-icon { font-size: 18px; flex-shrink: 0; }
+.wh-text { flex: 1; }
+.wh-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+.wh-sub { font-size: 11px; color: var(--text2); margin-top: 2px; font-family: var(--mono); }
+.wh-week { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+
+/* ===================== TABLE ===================== */
+.tbl-wrap {
+  overflow-x: auto;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--s2);
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 12px; }
+thead tr { background: var(--s3); border-bottom: 1px solid var(--border); }
+th {
+  padding: 10px 8px;
+  font-weight: 500;
+  color: var(--text3);
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-family: var(--mono);
+  white-space: nowrap;
+  user-select: none;
+}
+td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(44,44,50,.5);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,.012); }
+.td-num { color: var(--text3); font-family: var(--mono); font-size: 10px; text-align: center; width: 26px; }
+
+/* Table controls */
+.tbl-sel {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--rsm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 6px 7px;
+  outline: none !important;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tbl-sel:focus { border-color: var(--accent); }
+
+/* Firefox fix: select arrow */
+.tbl-sel, .rpe-select, .prog-type-sel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%2355555f'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  padding-right: 20px;
+}
+
+.tbl-num {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--rsm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 6px 5px;
+  outline: none !important;
+  width: 62px;
+  text-align: center;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+.tbl-num:focus { border-color: var(--accent); }
+/* Hide spinner arrows */
+.tbl-num::-webkit-outer-spin-button,
+.tbl-num::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* RPE/RIR */
+.rpe-cell { display: flex; flex-direction: column; gap: 4px; min-width: 88px; }
+.rpe-toggle {
+  display: flex;
+  background: var(--s4);
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  height: 24px;
+}
+.rpe-toggle button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 9px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  padding: 0;
+  letter-spacing: .5px;
+  user-select: none;
+}
+.rpe-toggle button.on { background: var(--blue); color: #fff; }
+.rpe-toggle button:active { opacity: .8; }
+
+.rpe-select {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 5px;
+  outline: none !important;
+  cursor: pointer;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rpe-select:focus { border-color: var(--blue); }
+
+/* Load cell */
+.load-val { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--red); white-space: nowrap; }
+.load-val.zero { color: var(--text3); }
+
+/* Progress badge */
+.prog-badge {
+  display: inline-flex; align-items: center;
+  font-family: var(--mono); font-size: 10px;
+  border-radius: 4px; padding: 3px 7px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.prog-badge.weight { background: rgba(200,255,87,.1); color: var(--accent); border-color: rgba(200,255,87,.2); }
+.prog-badge.reps   { background: rgba(87,169,255,.1); color: var(--blue);   border-color: rgba(87,169,255,.2); }
+.prog-badge.sets   { background: rgba(255,159,87,.1); color: var(--orange); border-color: rgba(255,159,87,.2); }
+.prog-badge.hold   { background: var(--s4); color: var(--text3); border-color: var(--border); }
+
+/* Delete row button */
+.del-btn {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  transition: background .12s, color .12s;
+  user-select: none;
+}
+.del-btn:hover { background: var(--rdim); color: var(--red); }
+.del-btn:active { transform: scale(.88); }
+
+/* Add row */
+.add-row-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--rsm);
+  padding: 12px;
+  color: var(--text3);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin-bottom: 12px;
+  user-select: none;
+}
+.add-row-btn:hover { border-color: var(--accent); color: var(--accent); }
+.add-row-btn:active { transform: scale(.98); }
+
+/* ===================== DAY STATS / FOOTER ===================== */
+.day-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.stat-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  text-align: center;
+}
+.stat-card .sv { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); display: block; }
+.stat-card .sl { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); margin-top: 2px; }
+
+.log-btn {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #c8ff57 0%, #a8ef30 100%);
+  color: #080809;
+  border: none;
+  border-radius: var(--r);
+  padding: 16px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+  letter-spacing: .3px;
+  user-select: none;
+}
+.log-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(200,255,87,.3); }
+.log-btn:active { transform: scale(.98); opacity: .9; }
+
+.del-day-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(255,87,87,.2);
+  border-radius: var(--rsm);
+  padding: 10px;
+  color: var(--red);
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background .15s, opacity .15s;
+  margin-bottom: 10px;
+  opacity: .65;
+  user-select: none;
+}
+.del-day-btn:hover { background: var(--rdim); opacity: 1; }
+.del-day-btn:active { transform: scale(.98); }
+
+/* ===================== PROGRESSION SETTINGS PANEL ===================== */
+.prog-panel {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.prog-panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: background .15s, border-color .15s;
+  user-select: none;
+}
+.prog-panel-header:hover { background: rgba(255,255,255,.02); }
+.prog-panel-header.open { border-bottom-color: var(--border); }
+
+.prog-panel-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+.prog-panel-sub { font-size: 11px; color: var(--text2); margin-top: 2px; font-family: var(--mono); }
+.prog-chevron { color: var(--text3); font-size: 11px; transition: transform .2s; }
+.prog-chevron.open { transform: rotate(180deg); }
+.prog-panel-body { display: none; padding: 4px 14px 14px; }
+.prog-panel-body.open { display: block; }
+
+.prog-ex-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.prog-ex-row:last-child { border-bottom: none; }
+.prog-ex-name { flex: 1; font-size: 12px; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.prog-type-sel {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 8px;
+  outline: none !important;
+  cursor: pointer;
+  width: 110px;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 20px;
+}
+.prog-type-sel:focus { border-color: var(--accent); }
+
+.prog-amt-input {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 6px;
+  outline: none !important;
+  width: 58px;
+  text-align: center;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+.prog-amt-input:focus { border-color: var(--accent); }
+.prog-amt-input::-webkit-outer-spin-button,
+.prog-amt-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ===================== TOAST ===================== */
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  border-radius: 50px;
+  padding: 10px 22px;
+  font-size: 13px;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  z-index: 9999;
+  white-space: nowrap;
+  box-shadow: 0 8px 28px rgba(0,0,0,.6);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===================== MISC ===================== */
+.empty-state { text-align: center; padding: 44px 20px; color: var(--text3); font-size: 14px; line-height: 1.7; }
+.empty-icon { font-size: 38px; margin-bottom: 14px; display: block; opacity: .45; }
+
+/* Firefox: fix select colors inside table */
+select option { background: #1e1e23; color: #e8e8ef; }
+</style>
+</head>
+<body>
+
+<!-- ========== SPLASH ========== -->
+<div id="v-splash" class="view active">
+  <div class="splash-hero">
+    <div class="brand">TrainForge</div>
+    <div class="brand-sub">Progressive Overload Planner</div>
+  </div>
+  <div class="splash-body">
+    <div class="section-label">My Programs</div>
+    <div id="plans-list"></div>
+  </div>
+</div>
+
+<!-- ========== PLAN VIEW ========== -->
+<div id="v-plan" class="view">
+  <div class="plan-topbar">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div class="topbar-info">
+      <div class="topbar-name" id="tb-name"></div>
+      <div class="topbar-meta" id="tb-meta"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="weekly-chip">Total: <strong id="weekly-load">0</strong> kg</div>
+      <button class="settings-btn" onclick="openProgSettings()" title="Progression Settings">⚙</button>
+    </div>
+  </div>
+  <div class="plan-body">
+    <div class="days-scroll" id="days-tabs"></div>
+    <div id="days-content"></div>
+  </div>
+</div>
+
+<!-- FAB: New Program -->
+<button class="fab" id="fab-btn">
+  <span style="font-size:18px;line-height:1">+</span> New Program
+</button>
+
+<!-- ========== SHEET: NEW PLAN ========== -->
+<div class="overlay" id="modal-new-plan" onclick="overlayClick(event,'modal-new-plan')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">New Program</div>
+    <label class="field-label">Program Name</label>
+    <input class="field-input" id="inp-plan-name" placeholder="e.g. PPL, 5×5 Strength, Push Week" autocomplete="off" />
+    <div class="btn-row">
+      <button class="btn-primary" onclick="createPlan()">Create Program</button>
+      <button class="btn-secondary" onclick="closeModal('modal-new-plan')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SHEET: LOG WORKOUT ========== -->
+<div class="overlay" id="modal-log" onclick="overlayClick(event,'modal-log')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="modal-log-title">Log Workout</div>
+    <div id="modal-log-body"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="modal-log-confirm">Confirm &amp; Advance</button>
+      <button class="btn-secondary" onclick="closeModal('modal-log')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SHEET: PROGRESSION SETTINGS ========== -->
+<div class="overlay" id="modal-prog-settings" onclick="overlayClick(event,'modal-prog-settings')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Progression Settings</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.65">
+      Choose how each exercise progresses week over week. When you log a workout, next week's values update automatically.
+    </p>
+    <div id="prog-settings-body"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn-primary" onclick="closeModal('modal-prog-settings')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================
+// EXERCISE DATABASE
+// ============================
+const EX = {
+  'Powerlifting / Strength': [
+    'Squat','Bench Press','Deadlift','Overhead Press',
+    'Power Clean','Power Snatch','Push Jerk','Split Jerk',
+    'Front Squat','Pause Squat','Box Squat','Tempo Squat',
+    'Romanian Deadlift','Sumo Deadlift','Rack Pull','Block Pull',
+    'Good Morning','Zercher Squat','Log Press','Axle Deadlift',
+    'Farmers Walk','Yoke Walk','Sled Push','Sled Pull'
+  ],
+  'Chest': [
+    'Flat Barbell Bench Press','Incline Barbell Bench Press','Decline Barbell Bench Press',
+    'Flat Dumbbell Press','Incline Dumbbell Press','Decline Dumbbell Press',
+    'Dumbbell Flye','Incline Dumbbell Flye','Cable Crossover',
+    'High-to-Low Cable Flye','Low-to-High Cable Flye','Pec Deck Machine',
+    'Chest Press Machine','Dips (Chest Focus)','Push-up','Archer Push-up',
+    'Landmine Press','Close-Grip Bench Press','Svend Press'
+  ],
+  'Back': [
+    'Pull-up (Wide Grip)','Chin-up','Neutral-Grip Pull-up','Weighted Pull-up',
+    'Lat Pulldown','Close-Grip Lat Pulldown','Single-Arm Pulldown',
+    'Seated Cable Row','Standing Cable Row','Single-Arm Dumbbell Row',
+    'Barbell Bent-Over Row','Pendlay Row','T-Bar Row','Chest-Supported Row',
+    'Inverted Row','Meadows Row','Face Pull','Straight-Arm Pulldown',
+    'Hyperextension','Back Extension','Reverse Hyper','Seated Cable Pullover'
+  ],
+  'Legs': [
+    'Back Squat','Front Squat','Goblet Squat','Hack Squat',
+    'Leg Press','Leg Press (Single Leg)','Bulgarian Split Squat',
+    'Walking Lunge','Reverse Lunge','Lateral Lunge','Step-Up',
+    'Romanian Deadlift','Nordic Hamstring Curl','Leg Curl (Lying)',
+    'Leg Curl (Seated)','Leg Extension','Sissy Squat',
+    'Standing Calf Raise','Seated Calf Raise','Donkey Calf Raise',
+    'Jump Squat','Box Jump','Glute Bridge','Hip Thrust','Prowler Sprint'
+  ],
+  'Shoulders': [
+    'Overhead Press (Barbell)','Overhead Press (Dumbbell)','Arnold Press',
+    'Seated DB Shoulder Press','Machine Shoulder Press','Cable Overhead Press',
+    'Lateral Raise (Dumbbell)','Lateral Raise (Cable)','Behind-the-Body Cable Raise',
+    'Front Raise (Barbell)','Front Raise (Dumbbell)','Front Raise (Plate)',
+    'Upright Row','Face Pull','Band Pull-Apart','Rear Delt Flye',
+    'Shrugs (Barbell)','Shrugs (Dumbbell)','Scapular Pull-up'
+  ],
+  'Arms — Biceps': [
+    'Barbell Curl','EZ-Bar Curl','Dumbbell Curl','Alternating Dumbbell Curl',
+    'Incline Dumbbell Curl','Concentration Curl','Preacher Curl (EZ-Bar)',
+    'Preacher Curl (Machine)','Hammer Curl','Rope Hammer Curl',
+    'Cable Curl (Low)','Cable Curl (High)','Spider Curl','21s','Drag Curl'
+  ],
+  'Arms — Triceps': [
+    'Close-Grip Bench Press','Tricep Dips','Weighted Dips',
+    'Overhead Tricep Extension (Barbell)','Overhead Tricep Extension (Dumbbell)',
+    'Overhead Tricep Extension (Cable)','Skull Crushers (EZ-Bar)',
+    'Skull Crushers (Dumbbell)','Cable Pushdown (Rope)','Cable Pushdown (Bar)',
+    'Cable Kickback','Dumbbell Kickback','JM Press','Tate Press'
+  ],
+  'Core': [
+    'Plank','Side Plank','Long-Lever Plank','Ab Wheel Rollout',
+    'Cable Crunch','Decline Crunch','Hanging Leg Raise','Hanging Knee Raise',
+    "Captain's Chair Leg Raise",'Reverse Crunch','Dragon Flag',
+    'L-Sit Hold','Russian Twist','Pallof Press','Woodchop (High-to-Low)',
+    'Woodchop (Low-to-High)','Dead Bug','Bird Dog','Landmine Rotation',
+    'Turkish Get-Up','Hollow Body Hold','V-Up'
+  ],
+  'Cardio / Conditioning': [
+    'Running','Treadmill Incline Walk','Rowing Machine','SkiErg',
+    'Assault Bike','Stationary Bike','Elliptical','Stair Climber',
+    'Jump Rope','Battle Ropes','Burpees','Box Jumps',
+    'Sled Push','Sled Pull','Farmers Carry','Sandbag Carry',
+    'Prowler Sprint','Hill Sprint','Swimming','Cycling'
+  ]
+};
+
+const CATS      = Object.keys(EX);
+const SETS_OPT  = Array.from({length:12}, (_,i) => i+1);
+const REPS_OPT  = Array.from({length:30}, (_,i) => i+1);
+const RPE_OPT   = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+const RIR_OPT   = [0, 1, 2, 3, 4, 5];
+const PROG_TYPES = [
+  {v:'hold',   l:'Hold (Same)'},
+  {v:'weight', l:'+Weight'},
+  {v:'reps',   l:'+Reps'},
+  {v:'sets',   l:'+Sets'},
+];
+
+// ============================
+// STATE
+// ============================
+let plans = JSON.parse(localStorage.getItem('tf_plans') || '[]');
+let ci = null;  // current plan index
+let cd = 0;     // current day index
+
+function save() { localStorage.setItem('tf_plans', JSON.stringify(plans)); }
+
+// ============================
+// UTILITIES
+// ============================
+function toast(msg, ms = 2600) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function overlayClick(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+function calcLoad(sets, reps, weight) {
+  return (parseInt(sets)||0) * (parseInt(reps)||0) * (parseFloat(weight)||0);
+}
+function totalDayLoad(day) {
+  return day.exercises.reduce((s, ex) => s + calcLoad(ex.sets, ex.reps, ex.weight), 0);
+}
+function totalPlanLoad(plan) {
+  return plan.days.reduce((s, d) => s + totalDayLoad(d), 0);
+}
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+// ============================
+// FAB
+// ============================
+const fabEl = document.getElementById('fab-btn');
+fabEl.addEventListener('click', openNewPlanModal);
+
+function setFab(visible) {
+  fabEl.classList.toggle('hidden', !visible);
+}
+
+// ============================
+// SPLASH
+// ============================
+function renderSplash() {
+  const c = document.getElementById('plans-list');
+  if (!plans.length) {
+    c.innerHTML = `<div class="empty-state"><span class="empty-icon">🏗</span>No programs yet.<br>Tap <strong style="color:var(--accent)">New Program</strong> to get started.</div>`;
+    return;
+  }
+  c.innerHTML = plans.map((p, i) => `
+    <div class="plan-card" onclick="openPlan(${i})">
+      <div class="plan-card-icon">💪</div>
+      <div class="plan-card-info">
+        <div class="plan-card-name">${escHtml(p.name)}</div>
+        <div class="plan-card-meta">${p.days.length} day${p.days.length !== 1 ? 's' : ''} · ${fmt(totalPlanLoad(p))} kg/week</div>
+      </div>
+      <div class="plan-card-right">
+        <div class="week-badge">Wk ${p.week || 1}</div>
+        <button class="icon-btn" onclick="event.stopPropagation(); deletePlan(${i})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function deletePlan(i) {
+  if (!confirm(`Delete "${plans[i].name}"?`)) return;
+  plans.splice(i, 1);
+  save();
+  renderSplash();
+  toast('Program deleted');
+}
+
+// ============================
+// NEW PLAN
+// ============================
+document.getElementById('inp-plan-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') createPlan();
+});
+
+function openNewPlanModal() {
+  document.getElementById('inp-plan-name').value = '';
+  openModal('modal-new-plan');
+  setTimeout(() => document.getElementById('inp-plan-name').focus(), 320);
+}
+
+function createPlan() {
+  const name = document.getElementById('inp-plan-name').value.trim() || 'New Program';
+  plans.push({ name, week: 1, days: [], progression: {} });
+  save();
+  closeModal('modal-new-plan');
+  openPlan(plans.length - 1);
+}
+
+// ============================
+// PLAN VIEW
+// ============================
+function openPlan(i) {
+  ci = i; cd = 0;
+  document.getElementById('v-splash').classList.remove('active');
+  document.getElementById('v-plan').classList.add('active');
+  setFab(false);
+  renderPlanView();
+}
+
+function goBack() {
+  document.getElementById('v-plan').classList.remove('active');
+  document.getElementById('v-splash').classList.add('active');
+  setFab(true);
+  renderSplash();
+}
+
+function renderPlanView() {
+  const p = plans[ci];
+  document.getElementById('tb-name').textContent = p.name;
+  document.getElementById('tb-meta').textContent = `${p.days.length} day${p.days.length !== 1 ? 's' : ''} · Week ${p.week || 1}`;
+  renderDayTabs();
+  renderDayContent();
+  updateWeeklyLoad();
+}
+
+// ============================
+// DAY TABS
+// ============================
+function renderDayTabs() {
+  const p = plans[ci];
+  let html = p.days.map((d, i) =>
+    `<button class="day-pill${i === cd ? ' active' : ''}" onclick="switchDay(${i})">${escHtml(d.name || `Day ${i+1}`)}</button>`
+  ).join('');
+  if (p.days.length < 5) {
+    html += `<button class="day-pill-add" onclick="addDay()" title="Add day">+</button>`;
+  }
+  document.getElementById('days-tabs').innerHTML = html;
+}
+
+function switchDay(i) {
+  cd = i;
+  renderDayTabs();
+  document.querySelectorAll('.day-sec').forEach((s, j) => s.classList.toggle('active', j === i));
+}
+
+function addDay() {
+  const p = plans[ci];
+  if (p.days.length >= 5) { toast('Maximum 5 training days'); return; }
+  p.days.push({ name: `Day ${p.days.length + 1}`, exercises: [], weekCompleted: 0 });
+  save();
+  cd = p.days.length - 1;
+  renderPlanView();
+}
+
+function deleteDay(i) {
+  const p = plans[ci];
+  if (!confirm(`Delete "${p.days[i].name}"?`)) return;
+  p.days.splice(i, 1);
+  // Remap progression keys — day indices shifted
+  const newProg = {};
+  Object.entries(p.progression || {}).forEach(([key, val]) => {
+    const [di, ei] = key.split('_').map(Number);
+    if (di === i) return; // deleted day
+    const nd = di > i ? di - 1 : di;
+    newProg[`${nd}_${ei}`] = val;
+  });
+  p.progression = newProg;
+  save();
+  cd = Math.max(0, Math.min(cd, p.days.length - 1));
+  renderPlanView();
+}
+
+function renameDay(i, v) {
+  plans[ci].days[i].name = v;
+  save();
+  // Update only the pill text — no full re-render (prevents focus loss)
+  const pills = document.querySelectorAll('.day-pill');
+  if (pills[i]) pills[i].textContent = v || `Day ${i + 1}`;
+}
+
+// ============================
+// DAY CONTENT
+// ============================
+function renderDayContent() {
+  const p = plans[ci];
+  document.getElementById('days-content').innerHTML =
+    p.days.map((day, di) => renderDaySection(day, di)).join('');
+  document.querySelectorAll('.day-sec').forEach((s, j) => s.classList.toggle('active', j === cd));
+  p.days.forEach((_, di) => updateDayLoad(di));
+}
+
+function renderDaySection(day, di) {
+  const rows = day.exercises.map((ex, ei) => renderRow(di, ei, ex)).join('');
+  const weekNum = plans[ci].week || 1;
+  return `
+  <div class="day-sec" id="day-sec-${di}">
+    <div class="week-history">
+      <div class="wh-icon">📅</div>
+      <div class="wh-text">
+        <div class="wh-title">${escHtml(day.name || `Day ${di+1}`)}</div>
+        <div class="wh-sub">${day.weekCompleted ? `Last logged: Week ${day.weekCompleted}` : 'Not logged yet this cycle'}</div>
+      </div>
+      <div class="wh-week">W${weekNum}</div>
+    </div>
+
+    <div class="day-header">
+      <input class="day-name-input" value="${escHtml(day.name || '')}"
+        oninput="renameDay(${di}, this.value)" placeholder="Day name"
+        autocomplete="off" />
+      <div class="day-load-chip">Volume: <strong id="day-load-${di}">0</strong> kg</div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Exercise</th>
+            <th>Sets</th>
+            <th>Reps</th>
+            <th>Weight (kg)</th>
+            <th>RPE / RIR</th>
+            <th style="color:var(--red)">Volume</th>
+            <th>Next</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody-${di}">${rows}</tbody>
+      </table>
+    </div>
+
+    <button class="add-row-btn" onclick="addRow(${di})">+ Add Exercise</button>
+
+    <div class="day-footer">
+      <div class="stat-card">
+        <span class="sv" id="stat-exs-${di}">0</span>
+        <span class="sl">Exercises</span>
+      </div>
+      <div class="stat-card">
+        <span class="sv" id="stat-sets-${di}">0</span>
+        <span class="sl">Total Sets</span>
+      </div>
+      <div class="stat-card">
+        <span class="sv" id="stat-vol-${di}">0</span>
+        <span class="sl">Volume kg</span>
+      </div>
+      <div class="stat-card">
+        <span class="sv" id="stat-max-${di}">0</span>
+        <span class="sl">Top Weight</span>
+      </div>
+      <button class="log-btn" onclick="promptLog(${di})">
+        ✓ Log Workout — Advance to Week ${weekNum + 1}
+      </button>
+    </div>
+    <button class="del-day-btn" onclick="deleteDay(${di})">🗑 Remove This Day</button>
+  </div>`;
+}
+
+function renderRow(di, ei, ex) {
+  const catOpts = CATS.map(c =>
+    `<option value="${escHtml(c)}"${ex.cat === c ? ' selected' : ''}>${escHtml(c)}</option>`
+  ).join('');
+  const curCat = ex.cat || CATS[0];
+  const exList = EX[curCat] || [];
+  const exOpts = exList.map(e =>
+    `<option value="${escHtml(e)}"${ex.name === e ? ' selected' : ''}>${escHtml(e)}</option>`
+  ).join('');
+  const setOpts = SETS_OPT.map(n => `<option${ex.sets == n ? ' selected' : ''}>${n}</option>`).join('');
+  const repOpts = REPS_OPT.map(n => `<option${ex.reps == n ? ' selected' : ''}>${n}</option>`).join('');
+
+  const rpeMode = ex.rpeMode || 'RPE';
+  const rpeOpts = (rpeMode === 'RPE' ? RPE_OPT : RIR_OPT)
+    .map(v => `<option value="${v}"${ex.rpeVal == v ? ' selected' : ''}>${v}</option>`).join('');
+
+  const load = calcLoad(ex.sets, ex.reps, ex.weight);
+
+  const p = plans[ci];
+  const key = `${di}_${ei}`;
+  const prog = (p.progression || {})[key] || { type: 'hold', amt: 0 };
+  const badgeLabel = {
+    hold:   'Hold',
+    weight: `+${prog.amt || 0} kg`,
+    reps:   `+${prog.amt || 0} reps`,
+    sets:   `+${prog.amt || 0} sets`
+  }[prog.type] || 'Hold';
+
+  return `<tr id="row-${di}-${ei}">
+    <td class="td-num">${ei + 1}</td>
+    <td style="min-width:118px">
+      <select class="tbl-sel" onchange="changeCat(${di},${ei},this.value)">${catOpts}</select>
+    </td>
+    <td style="min-width:155px">
+      <select class="tbl-sel" onchange="changeField(${di},${ei},'name',this.value)">${exOpts}</select>
+    </td>
+    <td style="min-width:54px">
+      <select class="tbl-sel" onchange="changeField(${di},${ei},'sets',+this.value)">${setOpts}</select>
+    </td>
+    <td style="min-width:54px">
+      <select class="tbl-sel" onchange="changeField(${di},${ei},'reps',+this.value)">${repOpts}</select>
+    </td>
+    <td>
+      <input class="tbl-num" type="number" min="0" max="999" step="0.5"
+        value="${ex.weight || ''}" placeholder="—"
+        oninput="changeField(${di},${ei},'weight', this.value === '' ? 0 : +this.value)" />
+    </td>
+    <td>
+      <div class="rpe-cell">
+        <div class="rpe-toggle">
+          <button class="${rpeMode === 'RPE' ? 'on' : ''}" onclick="setRPEMode(${di},${ei},'RPE',this)">RPE</button>
+          <button class="${rpeMode === 'RIR' ? 'on' : ''}" onclick="setRPEMode(${di},${ei},'RIR',this)">RIR</button>
+        </div>
+        <select class="rpe-select" id="rpe-${di}-${ei}"
+          onchange="changeField(${di},${ei},'rpeVal',+this.value)">${rpeOpts}</select>
+      </div>
+    </td>
+    <td>
+      <span class="load-val${load === 0 ? ' zero' : ''}" id="load-${di}-${ei}">
+        ${load > 0 ? fmt(load) : '—'}
+      </span>
+    </td>
+    <td>
+      <span class="prog-badge ${prog.type}">${badgeLabel}</span>
+    </td>
+    <td>
+      <button class="del-btn" onclick="deleteRow(${di},${ei})">✕</button>
+    </td>
+  </tr>`;
+}
+
+// ============================
+// ROW OPERATIONS
+// ============================
+function changeCat(di, ei, val) {
+  const ex = plans[ci].days[di].exercises[ei];
+  ex.cat = val;
+  ex.name = (EX[val] || [])[0] || '';
+  save();
+  rebuildTbody(di);
+  updateDayLoad(di);
+}
+
+function changeField(di, ei, field, val) {
+  plans[ci].days[di].exercises[ei][field] = val;
+  save();
+  if (['sets', 'reps', 'weight'].includes(field)) {
+    const ex = plans[ci].days[di].exercises[ei];
+    const l = calcLoad(ex.sets, ex.reps, ex.weight);
+    const el = document.getElementById(`load-${di}-${ei}`);
+    if (el) { el.textContent = l > 0 ? fmt(l) : '—'; el.className = 'load-val' + (l === 0 ? ' zero' : ''); }
+    updateDayLoad(di);
+  }
+}
+
+function setRPEMode(di, ei, mode, btn) {
+  const ex = plans[ci].days[di].exercises[ei];
+  ex.rpeMode = mode;
+  save();
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const sel = document.getElementById(`rpe-${di}-${ei}`);
+  if (sel) {
+    sel.innerHTML = (mode === 'RPE' ? RPE_OPT : RIR_OPT)
+      .map(v => `<option value="${v}"${ex.rpeVal == v ? ' selected' : ''}>${v}</option>`).join('');
+  }
+}
+
+function addRow(di) {
+  const cat = CATS[0];
+  plans[ci].days[di].exercises.push({
+    cat, name: (EX[cat] || [])[0] || '',
+    sets: 3, reps: 10, weight: 0,
+    rpeMode: 'RPE', rpeVal: 8
+  });
+  save();
+  rebuildTbody(di);
+  updateDayLoad(di);
+  // refresh prog settings if open
+  if (document.getElementById('modal-prog-settings').classList.contains('open')) updateProgSettings();
+}
+
+function deleteRow(di, ei) {
+  const p = plans[ci];
+  p.days[di].exercises.splice(ei, 1);
+  // Remap progression keys for this day
+  const newProg = {};
+  Object.entries(p.progression || {}).forEach(([key, val]) => {
+    const [kdi, kei] = key.split('_').map(Number);
+    if (kdi !== di) { newProg[key] = val; return; }
+    if (kei === ei) return; // deleted
+    const ne = kei > ei ? kei - 1 : kei;
+    newProg[`${kdi}_${ne}`] = val;
+  });
+  p.progression = newProg;
+  save();
+  rebuildTbody(di);
+  updateDayLoad(di);
+  if (document.getElementById('modal-prog-settings').classList.contains('open')) updateProgSettings();
+}
+
+function rebuildTbody(di) {
+  const tbody = document.getElementById(`tbody-${di}`);
+  if (!tbody) return;
+  tbody.innerHTML = plans[ci].days[di].exercises.map((ex, ei) => renderRow(di, ei, ex)).join('');
+}
+
+// ============================
+// LOAD CALCULATIONS
+// ============================
+function updateDayLoad(di) {
+  const day = plans[ci].days[di];
+  let vol = 0, totalSets = 0, maxW = 0;
+  day.exercises.forEach(ex => {
+    vol += calcLoad(ex.sets, ex.reps, ex.weight);
+    totalSets += (parseInt(ex.sets) || 0);
+    if ((parseFloat(ex.weight) || 0) > maxW) maxW = parseFloat(ex.weight) || 0;
+  });
+  const g = id => document.getElementById(id);
+  const el = g(`day-load-${di}`);     if (el) el.textContent = fmt(vol);
+  const se = g(`stat-exs-${di}`);    if (se) se.textContent = day.exercises.length;
+  const ss = g(`stat-sets-${di}`);   if (ss) ss.textContent = totalSets;
+  const sv = g(`stat-vol-${di}`);    if (sv) sv.textContent = fmt(vol);
+  const sm = g(`stat-max-${di}`);    if (sm) sm.textContent = maxW > 0 ? maxW : 0;
+  updateWeeklyLoad();
+}
+
+function updateWeeklyLoad() {
+  if (ci === null) return;
+  const total = plans[ci].days.reduce((s, d) => s + totalDayLoad(d), 0);
+  document.getElementById('weekly-load').textContent = fmt(total);
+}
+
+// ============================
+// PROGRESSION SETTINGS
+// ============================
+function openProgSettings() {
+  updateProgSettings();
+  openModal('modal-prog-settings');
+}
+
+function updateProgSettings() {
+  const body = document.getElementById('prog-settings-body');
+  if (!body || ci === null) return;
+  const p = plans[ci];
+  if (!p.days.length) {
+    body.innerHTML = '<p style="color:var(--text3);font-size:13px">Add training days first.</p>';
+    return;
+  }
+  body.innerHTML = p.days.map((day, di) => {
+    const exRows = day.exercises.length
+      ? day.exercises.map((ex, ei) => {
+          const key = `${di}_${ei}`;
+          const prog = (p.progression || {})[key] || { type: 'hold', amt: 2.5 };
+          const typeOpts = PROG_TYPES.map(t =>
+            `<option value="${t.v}"${prog.type === t.v ? ' selected' : ''}>${t.l}</option>`
+          ).join('');
+          return `<div class="prog-ex-row">
+            <div class="prog-ex-name">${escHtml(ex.name || 'Exercise')}</div>
+            <select class="prog-type-sel" onchange="setProgType(${di},${ei},this.value)">${typeOpts}</select>
+            <input class="prog-amt-input" type="number" min="0" step="0.5"
+              value="${prog.amt || 2.5}" placeholder="Δ"
+              style="display:${prog.type !== 'hold' ? 'block' : 'none'}"
+              id="prog-amt-${di}-${ei}"
+              onchange="setProgAmt(${di},${ei},+this.value || 0)" />
+          </div>`;
+        }).join('')
+      : `<div style="color:var(--text3);font-size:12px;padding:10px 0">No exercises in this day</div>`;
+
+    return `<div class="prog-panel">
+      <div class="prog-panel-header" onclick="toggleProgPanel(this)">
+        <div>
+          <div class="prog-panel-title">${escHtml(day.name || `Day ${di+1}`)}</div>
+          <div class="prog-panel-sub">${day.exercises.length} exercise${day.exercises.length !== 1 ? 's' : ''}</div>
+        </div>
+        <span class="prog-chevron">▼</span>
+      </div>
+      <div class="prog-panel-body">${exRows}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleProgPanel(header) {
+  const body = header.nextElementSibling;
+  const chev = header.querySelector('.prog-chevron');
+  const open = body.classList.toggle('open');
+  header.classList.toggle('open', open);
+  chev.classList.toggle('open', open);
+}
+
+function setProgType(di, ei, type) {
+  const p = plans[ci];
+  if (!p.progression) p.progression = {};
+  const key = `${di}_${ei}`;
+  if (!p.progression[key]) p.progression[key] = { type: 'hold', amt: 2.5 };
+  p.progression[key].type = type;
+  save();
+  const amtEl = document.getElementById(`prog-amt-${di}-${ei}`);
+  if (amtEl) amtEl.style.display = type !== 'hold' ? 'block' : 'none';
+  rebuildTbody(di); // update badge
+}
+
+function setProgAmt(di, ei, amt) {
+  const p = plans[ci];
+  if (!p.progression) p.progression = {};
+  const key = `${di}_${ei}`;
+  if (!p.progression[key]) p.progression[key] = { type: 'weight', amt: 2.5 };
+  p.progression[key].amt = amt;
+  save();
+  rebuildTbody(di);
+}
+
+// ============================
+// LOG WORKOUT
+// ============================
+function promptLog(di) {
+  const p = plans[ci];
+  const day = p.days[di];
+  const week = p.week || 1;
+
+  let previewHTML = '';
+  if (!day.exercises.length) {
+    previewHTML = '<p style="color:var(--text3);font-size:13px;margin-bottom:16px">No exercises in this day yet.</p>';
+  } else {
+    previewHTML = day.exercises.map((ex, ei) => {
+      const key = `${di}_${ei}`;
+      const prog = (p.progression || {})[key] || { type: 'hold', amt: 0 };
+      const change = {
+        hold:   'Same as this week',
+        weight: `+${prog.amt || 0} kg`,
+        reps:   `+${prog.amt || 0} reps`,
+        sets:   `+${prog.amt || 0} sets`
+      }[prog.type] || 'Same';
+      const col = { hold: 'var(--text3)', weight: 'var(--accent)', reps: 'var(--blue)', sets: 'var(--orange)' }[prog.type];
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:12px">
+        <div>
+          <div style="font-size:13px;font-weight:600">${escHtml(ex.name)}</div>
+          <div style="font-size:11px;color:var(--text2);font-family:var(--mono);margin-top:2px">${ex.sets}×${ex.reps} @ ${ex.weight || 0} kg</div>
+        </div>
+        <div style="font-size:12px;font-family:var(--mono);color:${col};text-align:right;flex-shrink:0">${change}</div>
+      </div>`;
+    }).join('');
+    previewHTML = `<div style="margin-bottom:20px">${previewHTML}</div>`;
+  }
+
+  document.getElementById('modal-log-title').textContent = `Log ${day.name || `Day ${di+1}`} — Week ${week}`;
+  document.getElementById('modal-log-body').innerHTML = `
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.65">
+      Marking this day complete. Week <strong style="color:var(--accent)">${week + 1}</strong> targets will be set automatically:
+    </p>
+    ${previewHTML}`;
+  document.getElementById('modal-log-confirm').onclick = () => confirmLog(di);
+  openModal('modal-log');
+}
+
+function confirmLog(di) {
+  const p = plans[ci];
+  const day = p.days[di];
+  const week = p.week || 1;
+
+  // Apply progression to each exercise
+  day.exercises.forEach((ex, ei) => {
+    const key = `${di}_${ei}`;
+    const prog = (p.progression || {})[key] || { type: 'hold', amt: 0 };
+    const amt = parseFloat(prog.amt) || 0;
+    if (prog.type === 'weight') {
+      ex.weight = Math.round((parseFloat(ex.weight || 0) + amt) * 100) / 100;
+    } else if (prog.type === 'reps') {
+      ex.reps = Math.min(30, (parseInt(ex.reps) || 0) + Math.round(amt));
+    } else if (prog.type === 'sets') {
+      ex.sets = Math.min(12, (parseInt(ex.sets) || 0) + Math.round(amt));
+    }
+  });
+
+  day.weekCompleted = week;
+
+  // Advance week only when ALL days are logged this cycle
+  const allLogged = p.days.every(d => (d.weekCompleted || 0) >= week);
+  if (allLogged) {
+    p.week = (p.week || 1) + 1;
+    p.days.forEach(d => { d.weekCompleted = 0; });
+    toast(`🔥 Week ${week} complete! Starting Week ${p.week}`);
+  } else {
+    const remaining = p.days.filter(d => (d.weekCompleted || 0) < week).length;
+    toast(`✓ ${day.name} logged! ${remaining} day${remaining !== 1 ? 's' : ''} left this week`);
+  }
+
+  save();
+  closeModal('modal-log');
+  renderPlanView();
+}
+
+// ============================
+// INIT
+// ============================
+renderSplash();
+</script>
+</body>
+</html>
